@@ -7,6 +7,10 @@ COPY backend ./backend
 RUN python -m pip install --prefix=/install .
 
 FROM python:3.12-slim AS runtime
+# Apply Debian fixes released since the base image was published.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/backend
