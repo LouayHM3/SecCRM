@@ -1,104 +1,77 @@
-# SecCRM
+<p align="center">
+  <img src="docs/visuels/banniere.svg" width="100%" alt="SecCRM · Gestion du risque cyber pour les PME">
+</p>
 
-[Voir la démonstration en français (MP4, 3 min 09)](./SecCRM-Demo.mp4) · [Sous-titres](./SecCRM-FR.srt)
+<p align="center">
+  <a href="https://github.com/LouayHM3/SecCRM/actions/workflows/ci.yml"><img src="https://github.com/LouayHM3/SecCRM/actions/workflows/ci.yml/badge.svg?branch=main" alt="État de la CI sur main"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&amp;logoColor=white" alt="Python 3.11 et plus">
+  <img src="https://img.shields.io/badge/API-FastAPI-00897b?logo=fastapi&amp;logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&amp;logoColor=white" alt="PostgreSQL 16">
+  <img src="https://img.shields.io/badge/Docker-Compose-1476ce?logo=docker&amp;logoColor=white" alt="Docker Compose">
+</p>
 
-SecCRM est un MVP de CRM de gestion du risque cyber pour PME. Il relie clients,
-assets et alertes, calcule un score explicable et affiche des recommandations.
-L’API et le worker sont deux processus déployables séparément. Ils partagent
-les modèles et la base de données. Le mode local reste synchrone.
+<p align="center">
+  <a href="https://github.com/LouayHM3/SecCRM/raw/refs/heads/main/SecCRM-Demo.mp4"><strong>▶ Démo vidéo · 3 min 09</strong></a> &nbsp; · &nbsp;
+  <a href="./SecCRM-FR.srt">Sous-titres FR</a> &nbsp; · &nbsp;
+  <a href="#démarrage">Démarrage</a> &nbsp; · &nbsp;
+  <a href="#architecture">Architecture</a> &nbsp; · &nbsp;
+  <a href="#calcul-du-risque">Score</a> &nbsp; · &nbsp;
+  <a href="#api-principale">API</a>
+</p>
 
-## Fonctionnalités
+**SecCRM aide les équipes de sécurité à suivre les incidents de plusieurs PME.** Chaque alerte est rattachée à un client et, si possible, à un actif. Le tableau de bord montre quelle entreprise demande une intervention et pourquoi.
 
-- Authentification par jeton JWT et mots de passe Argon2.
-- Gestion des clients et de leurs assets (domaine, serveur, application).
-- Ingestion d'alertes authentifiée ou par webhook à secret dédié.
-- Enrichissement passif (normalisation et extraction IP/domaine, sans scan).
-- Score de risque pondéré, recommandations et suivi de statut.
-- Tableau de bord web servi par l'API.
-- PostgreSQL pour Docker Compose, SQLite pour le démarrage local.
-- Docker non-root, manifeste Kubernetes, NetworkPolicy, HPA et CI avec Gitleaks
-  et Trivy.
+## Une alerte de bout en bout
 
-## Démarrage local
+Dans la [démonstration](./SecCRM-Demo.mp4), une entreprise fictive signale des connexions suspectes sur son serveur de production. L’alerte atteint **100/100**. L’analyste consulte l’adresse IP extraite, suit la recommandation puis clôture le ticket. Le risque ouvert de cette entreprise retombe à zéro et le journal conserve la trace de l’intervention.
 
-Prérequis : Python 3.11+.
+[![Fiche d’une alerte critique sur le serveur de Tunisia Digital Services, avec son score, sa recommandation et son indicateur IP](docs/visuels/alerte.png)](./docs/visuels/alerte.png)
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-$env:ADMIN_USERNAME = "admin"
-$env:ADMIN_PASSWORD = "change-this-local-password"
-$env:JWT_SECRET = "a-long-random-secret-for-local-development"
-python -m uvicorn seccrm.main:app --reload
-```
+## Démarrage
 
-Ouvrir http://127.0.0.1:8000. La base SQLite `seccrm.db` est créée au premier
-démarrage. N'utilisez pas les valeurs d'exemple dans un environnement partagé.
-
-## Démarrage avec Docker Compose
-
-```powershell
-Copy-Item .env.example .env
-# Modifier les mots de passe et secrets dans .env avant le démarrage.
-docker compose up --build
-```
-
-L'interface est disponible à http://localhost:8000. PostgreSQL conserve les
-données dans le volume `postgres-data`. Le fichier `.env` est ignoré par Git.
-Pour arrêter : `docker compose down` (ajouter `-v` efface les données).
-
-## API principale
-
-Toutes les routes `/api` sauf la connexion nécessitent
-`Authorization: Bearer <token>`.
-
-| Méthode | Route | Description |
+| Pour… | Mode | Composants |
 |---|---|---|
-| POST | `/api/auth/login` | Échange identifiant/mot de passe contre un JWT |
-| GET, POST | `/api/customers` | Lister ou créer des clients |
-| GET, POST | `/api/customers/{id}/assets` | Lister ou créer les assets d'un client |
-| GET, POST | `/api/alerts` | Lister ou ingérer des alertes authentifiées |
-| PATCH | `/api/alerts/{id}` | Mettre à jour le statut (`open`, `triaged`, `resolved`) |
-| POST | `/api/webhooks/alerts` | Ingestion avec en-tête `X-Webhook-Token` |
-| GET | `/api/dashboard` | Compteurs et risque par client |
-| GET | `/health` | Vérification de disponibilité |
+| Tester le parcours CRM | [Python local](#démarrage-local) | FastAPI et SQLite |
+| Conserver les données dans PostgreSQL | [Docker Compose](#démarrage-avec-docker-compose) | API et PostgreSQL |
+| Reproduire la vidéo | [Démo intégrée](#démo-intégrée) | API, PostgreSQL, Keycloak, RabbitMQ, worker, Prometheus et Grafana |
 
-Exemple de webhook :
+> [!IMPORTANT]
+> Ce MVP est conçu pour une démonstration locale. Gardez les secrets dans `.env` et consultez les [limites de sécurité](#limites-de-sécurité-du-mvp) avant tout déploiement.
+
+### Démarrage avec Docker Compose
+
+Depuis la racine du dépôt, avec Docker Desktop démarré, préparez la configuration dans PowerShell.
 
 ```powershell
-$headers = @{ "X-Webhook-Token" = "<WEBHOOK_TOKEN>"; "Content-Type" = "application/json" }
-$body = '{"customer_id":1,"title":"Connexion suspecte","severity":"high","source":"wazuh","asset_id":1,"description":"Détection de démonstration"}'
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/webhooks/alerts -Headers $headers -Body $body
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Le calcul est déterministe et auditable : sévérité (0–90), criticité de l'asset
-(0–10) et fréquence récente (0–15), plafonnés à 100. L'enrichissement ne
-contacte aucun service externe et n'effectue aucune action sur les assets.
-Les intégrations AbuseIPDB/VirusTotal, les notifications externes, Redis,
-MinIO, Loki et Falco restent à implémenter.
+Remplacez les valeurs d’exemple par des secrets distincts. Le mot de passe dans `DATABASE_URL` doit correspondre à `POSTGRES_PASSWORD`. Pour lancer uniquement l’API et la base, exécutez la commande suivante.
 
-## Démonstration locale avec Keycloak, RabbitMQ et Grafana
+```powershell
+docker compose up -d --build
+```
 
-Utilisez le même projet Compose pour conserver les volumes. Pour une nouvelle
-installation, préparez le fichier `.env` comme ci-dessus, avec des secrets
-distincts et un mot de passe RabbitMQ hexadécimal. Sur une installation déjà
-configurée, ne remplacez pas le fichier. Les mots de passe initiaux ne sont
-pas réappliqués aux volumes existants.
+Ouvrez [SecCRM](http://localhost:8000/) et connectez-vous avec `ADMIN_USERNAME` et `ADMIN_PASSWORD` au premier lancement. La [documentation interactive](http://localhost:8000/docs) permet de tester l’API. La commande `docker compose down` conserve le volume `postgres-data`.
+
+### Démo intégrée
+
+Préparez le même fichier `.env` avec un mot de passe RabbitMQ hexadécimal. Cette commande démarre les sept services directement.
 
 ```powershell
 docker compose -f docker-compose.yml -f compose.integrations.yml up -d --build
 ```
 
-- SecCRM est accessible sur http://localhost:8000/ avec `ADMIN_USERNAME` et
-  `ADMIN_PASSWORD` pour le premier compte. Utilisez bien localhost pour le SSO.
-- Keycloak est sur http://localhost:8080/ avec `admin` et `KC_PASSWORD` pour
-  sa console. En mode développement, le realm seccrm est importé au premier démarrage.
-- Grafana est sur http://localhost:3000/d/seccrm avec `admin` et
-  `GRAFANA_PASSWORD`. Le tableau suit RabbitMQ toutes les 10 secondes.
-  Les tâches encore uniquement dans PostgreSQL ne figurent pas dans ces métriques.
-- Pour arrêter ces services en conservant les données, utilisez
-  `docker compose -f docker-compose.yml -f compose.integrations.yml down`.
+| Interface locale | Accès |
+|---|---|
+| [SecCRM](http://localhost:8000/) | Compte initial ou bouton **Connexion avec Keycloak** |
+| [Console Keycloak](http://localhost:8080/) | `admin` et `KC_PASSWORD` |
+| [Tableau Grafana](http://localhost:3000/d/seccrm) | `admin` et `GRAFANA_PASSWORD` |
+
+<details>
+<summary><strong>Configurer le compte de démonstration, le SSO et l’arrêt des services</strong></summary>
+
+Utilisez `localhost` pour le SSO. Keycloak importe le domaine `seccrm` au premier démarrage. Les mots de passe initiaux ne sont pas réappliqués aux volumes existants. Installez les [dépendances Python](#démarrage-local) avant d’exécuter le script de création du compte.
 
 Sur un **nouveau** realm de démonstration, une fois Keycloak prêt, exécutez
 `python scripts/local_identity.py` depuis l’environnement Python du projet.
@@ -120,6 +93,52 @@ validez d’abord l’accès administrateur, puis utilisez `AUTH_MODE=keycloak`.
 Le MFA se configure dans le realm et n’est pas imposé par la démo. Le mode
 start-dev et les URL HTTP sont réservés à cette machine.
 
+Pour arrêter les services en conservant les données, utilisez `docker compose -f docker-compose.yml -f compose.integrations.yml down`.
+
+</details>
+
+### Démarrage local
+
+<details>
+<summary><strong>Installer SecCRM avec Python 3.11 ou supérieur et SQLite</strong></summary>
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+$env:JWT_SECRET = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+python -m uvicorn seccrm.main:app --reload
+```
+
+Ouvrir http://127.0.0.1:8000. La base SQLite `seccrm.db` est créée au premier
+démarrage. Le mot de passe généré est disponible dans `$env:ADMIN_PASSWORD` pour cette session. Conservez-le dans un gestionnaire de mots de passe. Un nouveau démarrage ne réinitialise pas le compte.
+
+</details>
+
+## Architecture
+
+En mode intégré, l’API et le worker partagent PostgreSQL. Le navigateur utilise Keycloak pour l’authentification et SecCRM vérifie les droits de l’utilisateur dans son organisation.
+
+```mermaid
+flowchart TD
+    UI["Tableau de bord"] <-->|OIDC + PKCE| KC["Keycloak"]
+    UI -->|REST + JWT| API["FastAPI"]
+    WH["Webhook"] --> API
+    API -.->|Échange du code| KC
+    API -->|Alertes et tâches| DB[("PostgreSQL")]
+    DB <-->|Lecture et calcul| W["Worker Python"]
+    W -->|Identifiant| Q["RabbitMQ"]
+    Q -->|Livraison| W
+    P["Prometheus"] -.->|Collecte| Q
+    G["Grafana"] -.->|Requêtes| P
+    classDef app fill:#12334a,stroke:#64e2c1,color:#f1fbff
+    classDef infra fill:#182641,stroke:#78abff,color:#f1fbff
+    class UI,API,W app
+    class WH,DB,KC,Q,P,G infra
+```
+
 ### Traitement asynchrone
 
 L’API enregistre l’alerte et sa tâche dans la même transaction PostgreSQL.
@@ -131,6 +150,53 @@ calculs en attente. Tant que `pending` vaut vrai, le score numérique de
 l’alerte est provisoire et ne doit pas être interprété comme une absence de risque.
 Avant de revenir en mode synchrone, vérifiez que `alert_jobs` est vide.
 
+### Supervision
+
+Prometheus interroge RabbitMQ toutes les dix secondes. Grafana affiche les messages en attente, ceux en cours de traitement et les débits de publication et d’acquittement. Les tâches encore stockées uniquement dans PostgreSQL ne sont pas visibles sur ces courbes.
+
+[![Tableau Grafana de la démonstration avec les métriques RabbitMQ](docs/visuels/grafana.png)](./docs/visuels/grafana.png)
+
+## Calcul du risque
+
+Le [moteur de calcul](./backend/seccrm/services/scoring.py) additionne trois contributions et plafonne le résultat à **100**. Le graphique compare les cinq niveaux de gravité pour une première alerte en sept jours sur un actif de criticité **5/5**.
+
+![Scores pour une première alerte sur un actif de criticité maximale. Critique 100, élevée 80, moyenne 55, faible 30, information 15.](docs/visuels/score.svg)
+
+| Facteur | Règle | Exemple |
+|---|---|---:|
+| Gravité | De 5 à 90 points selon le niveau | Élevée → 70 |
+| Criticité | 2 × la note de l’actif, avec une note de 1 par défaut | 5/5 → 10 |
+| Fréquence | 3 points par alerte supplémentaire du client sur 7 jours, maximum 15 | 3ᵉ alerte → 6 |
+| **Score de l’alerte** | **Minimum entre 100 et la somme des contributions** | **86/100** |
+
+Le risque affiché pour un client correspond au **score maximal des alertes non résolues**. L’enrichissement extrait les adresses IP et les domaines du texte sans contacter de service externe.
+
+## API principale
+
+Les routes métier utilisent `Authorization: Bearer <token>`. Le webhook utilise son propre secret.
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/auth/login` | Échange identifiant/mot de passe contre un JWT |
+| GET, POST | `/api/customers` | Lister ou créer des clients |
+| GET, POST | `/api/customers/{id}/assets` | Lister ou créer les assets d'un client |
+| GET, POST | `/api/alerts` | Lister ou ingérer des alertes authentifiées |
+| PATCH | `/api/alerts/{id}` | Mettre à jour le statut (`open`, `triaged`, `resolved`) |
+| POST | `/api/webhooks/alerts` | Ingestion avec en-tête `X-Webhook-Token` |
+| GET | `/api/dashboard` | Compteurs et risque par client |
+| GET | `/api/audit` | Dernières actions de l’organisation, accès administrateur |
+| GET, POST | `/api/users` | Lister ou créer des comptes, accès administrateur |
+| GET | `/ready` | Vérifier la connexion à la base |
+| GET | `/health` | Vérification de disponibilité |
+
+Pour simuler un webhook, adaptez les identifiants à un client et à un actif existants de l’organisation `default`.
+
+```powershell
+$headers = @{ "X-Webhook-Token" = "<WEBHOOK_TOKEN>"; "Content-Type" = "application/json" }
+$body = '{"customer_id":1,"title":"Connexion suspecte","severity":"high","source":"wazuh","asset_id":1,"description":"Détection de démonstration"}'
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/webhooks/alerts -Headers $headers -Body $body
+```
+
 ## Tests
 
 ```powershell
@@ -138,6 +204,8 @@ python -m pytest
 ```
 
 ## Kubernetes
+
+Les manifestes fournis déploient l’API en mode synchrone. Les services de la démo intégrée se lancent avec Compose.
 
 Les manifestes de base sont dans `deploy/k8s/base`. Ils supposent un PostgreSQL
 accessible via `DATABASE_URL` et un Secret `seccrm-secrets` créé hors du dépôt :
@@ -229,6 +297,8 @@ jusqu’à validation. Pour revenir en arrière avant reprise des écritures,
 repointez l’ancienne version de l’API vers la base d’origine.
 
 ## Limites de sécurité du MVP
+
+Les intégrations AbuseIPDB et VirusTotal, les notifications externes, Redis, MinIO, Loki et Falco restent à implémenter.
 
 Ce projet est un point de départ pédagogique, pas un service prêt pour Internet.
 L’isolation est appliquée par l’API. Il manque encore les permissions par fiche,

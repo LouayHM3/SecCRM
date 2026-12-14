@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 336" width="1200" height="336" font-family="Segoe UI,Arial,sans-serif">
+<title>SecCRM — Gestion du risque cyber pour les PME</title>
+<defs>
+ <radialGradient id="bg" cx="77%" cy="50%" r="68%"><stop stop-color="#124151"/><stop offset=".54" stop-color="#101f38"/><stop offset="1" stop-color="#091424"/></radialGradient>
+ <linearGradient id="scan" x1="0" y1="0" x2=".84" y2=".54"><stop stop-color="#51f2c9" stop-opacity="0"/><stop offset="1" stop-color="#51f2c9" stop-opacity=".36"/></linearGradient>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#7fd9eb" opacity=".19"/></pattern>
+ <clipPath id="frame"><rect width="1200" height="336" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1200" height="336" fill="url(#bg)"/>
+<rect x="540" width="660" height="336" fill="url(#dots)"/>
+<g transform="translate(922 168)" fill="none" stroke="#75dfda">
+<circle r="58" opacity="0.4"/>
+<circle r="100" opacity="0.27"/>
+<circle r="142" opacity="0.38"/>
+<circle r="196" opacity="0.17"/>
+<circle r="252" opacity="0.1"/>
+<circle r="154" stroke-width="6" stroke-dasharray="1 7.065" opacity=".5"/>
+<path d="M-310 0H310M0 -180V180M-180 -180L180 180M-180 180L180 -180" opacity=".18"/>
+<path d="M0 0L-41 -136A142 142 0 0 1 123 -71Z" fill="url(#scan)" stroke="none"/>
+<path d="M0 0L123 -71" stroke="#67ffda" stroke-width="2"/>
+<path d="M-258 97L-168 97L-111 40L-64 40M100 71H161L217 15H300M-224 -54H-170L-127 -97H-74" opacity=".45"/>
+<g transform="translate(-111 40)" stroke="#72f3cf"><circle r="15" opacity=".35"/><circle r="9" opacity=".7"/><circle r="4" fill="#72f3cf"/></g>
+<g transform="translate(100 71)" stroke="#70bafa"><circle r="15" opacity=".35"/><circle r="9" opacity=".7"/><circle r="4" fill="#70bafa"/></g>
+<g transform="translate(-74 -97)" stroke="#70bafa"><circle r="15" opacity=".35"/><circle r="9" opacity=".7"/><circle r="4" fill="#70bafa"/></g>
+<g transform="translate(82 -48)" stroke="#ff986c"><circle r="15" opacity=".35"/><circle r="9" opacity=".7"/><circle r="4" fill="#ff986c"/></g>
+<path d="M0 -42L36 -28V-2Q36 26 0 46Q-36 26 -36 -2V-28Z" fill="#0c2637" stroke="#74f6d2" stroke-width="4"/>
+<path d="M-15 0L-4 12L18 -12" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<path d="M70 67h37" stroke="#65edc5" stroke-width="4"/>
+<text x="122" y="73" font-size="16" font-weight="700" letter-spacing="3" fill="#71eace">GESTION DU RISQUE CYBER</text>
+<text x="63" y="189" font-size="116" font-weight="700" letter-spacing="-6" fill="#f1f7ff">Sec<tspan fill="#6de9c7">CRM</tspan></text>
+<text x="70" y="246" fill="#dce9f9" font-size="27">Du signalement à la résolution</text>
+<text x="71" y="284" fill="#a2bed7" font-size="20">Clients  ·  Actifs  ·  Alertes  ·  Suivi du risque</text>
+</g></svg>

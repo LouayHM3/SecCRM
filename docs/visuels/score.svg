@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 380" width="1080" height="380" font-family="Segoe UI,Arial,sans-serif" fill="#eef6ff">
+<title>Score sur 100 pour un actif de criticité 5 et une première alerte en sept jours</title>
+<rect width="1080" height="380" rx="18" fill="#0d1b30"/>
+<text x="38" y="49" font-size="24" font-weight="bold">Score par gravité</text>
+<g font-size="17">
+<rect x="567" y="34" width="15" height="15" rx="3" fill="#72aefb"/><text x="592" y="48">Gravité</text>
+<rect x="702" y="34" width="15" height="15" rx="3" fill="#62e5bd"/><text x="727" y="48">Criticité de l’actif (+10)</text>
+</g>
+<path d="M220 95v252" stroke="#2b405a" stroke-dasharray="4 4"/><text x="220" y="87" font-size="16" fill="#a3bad4" text-anchor="middle">0</text>
+<path d="M405 95v252" stroke="#2b405a" stroke-dasharray="4 4"/><text x="405" y="87" font-size="16" fill="#a3bad4" text-anchor="middle">25</text>
+<path d="M590 95v252" stroke="#2b405a" stroke-dasharray="4 4"/><text x="590" y="87" font-size="16" fill="#a3bad4" text-anchor="middle">50</text>
+<path d="M775 95v252" stroke="#2b405a" stroke-dasharray="4 4"/><text x="775" y="87" font-size="16" fill="#a3bad4" text-anchor="middle">75</text>
+<path d="M960 95v252" stroke="#2b405a" stroke-dasharray="4 4"/><text x="960" y="87" font-size="16" fill="#a3bad4" text-anchor="middle">100</text>
+<g transform="translate(0 110)" font-size="20">
+<text x="38" y="20">Critique</text>
+<rect x="220" width="740" height="25" rx="4" fill="#1b3049"/>
+<rect x="220" width="666" height="25" rx="3" fill="#72aefb"/>
+<rect x="886" width="74" height="25" rx="3" fill="#62e5bd"/>
+<text x="1035" y="20" text-anchor="end" font-weight="bold">100</text></g>
+<g transform="translate(0 160)" font-size="20">
+<text x="38" y="20">Élevée</text>
+<rect x="220" width="740" height="25" rx="4" fill="#1b3049"/>
+<rect x="220" width="518" height="25" rx="3" fill="#72aefb"/>
+<rect x="738" width="74" height="25" rx="3" fill="#62e5bd"/>
+<text x="1035" y="20" text-anchor="end" font-weight="bold">80</text></g>
+<g transform="translate(0 210)" font-size="20">
+<text x="38" y="20">Moyenne</text>
+<rect x="220" width="740" height="25" rx="4" fill="#1b3049"/>
+<rect x="220" width="333" height="25" rx="3" fill="#72aefb"/>
+<rect x="553" width="74" height="25" rx="3" fill="#62e5bd"/>
+<text x="1035" y="20" text-anchor="end" font-weight="bold">55</text></g>
+<g transform="translate(0 260)" font-size="20">
+<text x="38" y="20">Faible</text>
+<rect x="220" width="740" height="25" rx="4" fill="#1b3049"/>
+<rect x="220" width="148" height="25" rx="3" fill="#72aefb"/>
+<rect x="368" width="74" height="25" rx="3" fill="#62e5bd"/>
+<text x="1035" y="20" text-anchor="end" font-weight="bold">30</text></g>
+<g transform="translate(0 310)" font-size="20">
+<text x="38" y="20">Information</text>
+<rect x="220" width="740" height="25" rx="4" fill="#1b3049"/>
+<rect x="220" width="37" height="25" rx="3" fill="#72aefb"/>
+<rect x="257" width="74" height="25" rx="3" fill="#62e5bd"/>
+<text x="1035" y="20" text-anchor="end" font-weight="bold">15</text></g>
+</svg>
