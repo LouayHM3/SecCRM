@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.vscode/
+demo/
+*.pem
+*.key
+*.pfx
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.db
+*.dump
+build/
+dist/
+*.egg-info/

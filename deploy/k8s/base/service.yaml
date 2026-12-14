@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: seccrm-api
+  namespace: seccrm
+spec:
+  selector:
+    app.kubernetes.io/name: seccrm-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

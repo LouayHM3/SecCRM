@@ -1,0 +1,122 @@
+{
+  "uid": "seccrm",
+  "title": "SecCRM \u00b7 RabbitMQ",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Collecte RabbitMQ",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "seccrm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"rabbitmq\"}",
+          "legendFormat": "Collecte RabbitMQ"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Messages en attente",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "seccrm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rabbitmq_queue_messages_ready)",
+          "legendFormat": "Messages en attente"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "En cours de traitement",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "seccrm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rabbitmq_queue_messages_unacked)",
+          "legendFormat": "En cours de traitement"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Messages publi\u00e9s par seconde",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "seccrm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(rabbitmq_channel_messages_published_total[2m]))",
+          "legendFormat": "Messages publi\u00e9s par seconde"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Messages acquitt\u00e9s par seconde",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "seccrm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(rabbitmq_channel_messages_acked_total[2m]))",
+          "legendFormat": "Messages acquitt\u00e9s par seconde"
+        }
+      ]
+    }
+  ]
+}

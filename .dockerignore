@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+demo
+.vscode
+*.mp4
+*.srt
+.venv
+__pycache__
+.pytest_cache
+tests
+*.db
+*.dump

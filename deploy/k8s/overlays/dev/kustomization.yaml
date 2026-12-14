@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: seccrm
+resources:
+  - ../../base
+images:
+  - name: seccrm-api
+    newName: seccrm-api
+    newTag: dev

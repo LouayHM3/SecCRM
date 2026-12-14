@@ -1,0 +1,84 @@
+services:
+  api:
+    environment:
+      ASYNC_ALERTS: "1"
+      AUTH_MODE: ${AUTH_MODE:-both}
+      OIDC_ISSUER: http://localhost:8080/realms/seccrm
+      OIDC_INTERNAL: http://keycloak:8080/realms/seccrm
+      OIDC_REDIRECT: http://localhost:8000/
+      OIDC_BINDINGS: ${OIDC_BINDINGS:?Set OIDC_BINDINGS}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      retries: 15
+
+  rabbit:
+    image: rabbitmq:4-alpine
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: seccrm
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Set RABBIT_PASSWORD}
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+      - ./deploy/monitoring/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/seccrm/queue.json
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./deploy/monitoring/sources.yml:/etc/grafana/provisioning/datasources/seccrm.yml:ro
+      - ./deploy/monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/seccrm.yml:ro
+      - ./deploy/monitoring/queue.json:/etc/grafana/seccrm/queue.json:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "-m", "seccrm.worker"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      AMQP_URL: amqp://seccrm:${RABBIT_PASSWORD:?Set RABBIT_PASSWORD}@rabbit:5672/%2F
+    depends_on:
+      api:
+        condition: service_healthy
+      rabbit:
+        condition: service_healthy
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_PASSWORD:?Set KC_PASSWORD}
+      KC_HOSTNAME: http://localhost:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./deploy/keycloak/seccrm-realm.json:/opt/keycloak/data/import/seccrm-realm.json:ro
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  rabbit-data:
+  keycloak-data:

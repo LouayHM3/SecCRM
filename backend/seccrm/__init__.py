@@ -1,0 +1,1 @@
+"""SecCRM application package."""

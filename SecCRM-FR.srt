@@ -1,0 +1,199 @@
+1
+00:00:00,400 --> 00:00:04,945
+Comment une équipe de sécurité peut-elle suivre les risques de plusieurs
+
+2
+00:00:04,945 --> 00:00:07,912
+entreprises, sans perdre le fil des incidents ?
+
+3
+00:00:07,912 --> 00:00:11,763
+Voici une démonstration de SecCRM, avec des données fictives.
+
+4
+00:00:13,000 --> 00:00:15,766
+Deux modes de connexion sont disponibles.
+
+5
+00:00:15,766 --> 00:00:20,893
+Pour cette démonstration, je choisis la connexion centralisée avec Keycloak.
+
+6
+00:00:20,893 --> 00:00:25,008
+Je passe directement au tableau de bord après identification.
+
+7
+00:00:26,240 --> 00:00:30,694
+Le tableau de bord affiche les entreprises suivies, les ressources recensées
+
+8
+00:00:30,694 --> 00:00:32,511
+et les alertes encore ouvertes.
+
+9
+00:00:32,511 --> 00:00:36,789
+Le compte administrateur voit uniquement les données de son organisation.
+
+10
+00:00:38,000 --> 00:00:42,801
+Je commence par ajouter une entreprise fictive, Tunisia Digital Services.
+
+11
+00:00:42,801 --> 00:00:47,865
+Je renseigne le nom de la société et l'adresse de son contact technique, puis
+
+12
+00:00:47,865 --> 00:00:48,522
+je valide.
+
+13
+00:00:49,760 --> 00:00:54,692
+Je sélectionne ce client et je lui associe son serveur de production.
+
+14
+00:00:54,692 --> 00:00:59,553
+Pour cet exemple, j'utilise une adresse réservée à la documentation.
+
+15
+00:00:59,553 --> 00:01:02,412
+Ce serveur est essentiel à son activité.
+
+16
+00:01:02,412 --> 00:01:05,414
+Je fixe donc sa criticité à cinq sur cinq.
+
+17
+00:01:06,640 --> 00:01:11,423
+Imaginons maintenant que l'équipe observe plusieurs tentatives de connexion
+
+18
+00:01:11,423 --> 00:01:12,060
+suspectes.
+
+19
+00:01:12,060 --> 00:01:14,228
+Je crée une alerte sur ce serveur.
+
+20
+00:01:14,228 --> 00:01:19,011
+Je choisis une gravité critique et j'indique qu'il s'agit d'une simulation,
+
+21
+00:01:19,011 --> 00:01:22,008
+sans connexion à un outil de détection externe.
+
+22
+00:01:23,240 --> 00:01:28,395
+Dès la validation, l'application enregistre l'alerte et la tâche à effectuer.
+
+23
+00:01:28,395 --> 00:01:33,550
+Un processus séparé récupère le message via RabbitMQ, extrait les indicateurs
+
+24
+00:01:33,550 --> 00:01:35,559
+du texte et calcule le risque.
+
+25
+00:01:35,559 --> 00:01:38,304
+Le tableau de bord actualise le résultat.
+
+26
+00:01:39,520 --> 00:01:41,688
+Le résultat atteint cent sur cent.
+
+27
+00:01:41,688 --> 00:01:46,151
+La gravité critique apporte quatre-vingt-dix points et la criticité du
+
+28
+00:01:46,151 --> 00:01:47,554
+serveur en ajoute dix.
+
+29
+00:01:47,554 --> 00:01:52,974
+Le calcul tient aussi compte des alertes récentes du client, avec un plafond de cent.
+
+30
+00:01:54,200 --> 00:01:58,583
+La fiche indique l'adresse repérée et propose une action à l'analyste.
+
+31
+00:01:58,583 --> 00:02:02,402
+Pour cette simulation, supposons les vérifications terminées.
+
+32
+00:02:02,402 --> 00:02:04,468
+Je marque l'alerte comme résolue.
+
+33
+00:02:04,468 --> 00:02:09,602
+Elle reste dans l'historique mais ne contribue plus au risque ouvert de ce client.
+
+34
+00:02:10,840 --> 00:02:15,282
+Dans la section de gestion des comptes, l'administrateur peut créer un
+
+35
+00:02:15,282 --> 00:02:16,741
+lecteur ou un analyste.
+
+36
+00:02:16,741 --> 00:02:18,771
+Le lecteur consulte les données.
+
+37
+00:02:18,771 --> 00:02:23,593
+L'analyste peut également enregistrer des incidents et modifier leur statut.
+
+38
+00:02:24,800 --> 00:02:26,580
+J'ouvre le journal d'audit.
+
+39
+00:02:26,580 --> 00:02:31,063
+On retrouve ici la création du client, l'ajout du serveur, le calcul
+
+40
+00:02:31,063 --> 00:02:33,568
+automatique du score et la résolution.
+
+41
+00:02:33,568 --> 00:02:37,787
+Chaque ligne associe une action à son auteur et à un horodatage.
+
+42
+00:02:39,000 --> 00:02:41,160
+Passons à la supervision technique.
+
+43
+00:02:41,160 --> 00:02:43,999
+Prometheus collecte les métriques de RabbitMQ.
+
+44
+00:02:43,999 --> 00:02:48,443
+Dans Grafana, les compteurs indiquent les messages en attente et ceux en
+
+45
+00:02:48,443 --> 00:02:49,678
+cours de traitement.
+
+46
+00:02:49,678 --> 00:02:54,183
+Les courbes permettent de comparer les publications et les acquittements.
+
+47
+00:02:55,400 --> 00:02:56,938
+Revenons au portefeuille.
+
+48
+00:02:56,938 --> 00:03:01,369
+Pour notre nouvelle entreprise, le serveur est toujours inventorié et le
+
+49
+00:03:01,369 --> 00:03:03,338
+risque ouvert est revenu à zéro.
+
+50
+00:03:03,338 --> 00:03:08,445
+L'équipe peut retrouver le détail de l'incident et justifier les actions réalisées.

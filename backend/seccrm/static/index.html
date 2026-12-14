@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <title>SecCRM — Cyber Risk Desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">SEC<span>CRM</span></a>
+    <div class="topbar-right"><span id="session-label">Cyber Risk Desk</span><button id="logout" class="button button-quiet hidden">Déconnexion globale</button></div>
+  </header>
+  <main>
+    <section id="login-view" class="login-layout">
+      <div class="hero">
+        <p class="eyebrow">CYBER RISK MANAGEMENT</p>
+        <h1>Voyez le risque.<br><span>Agissez avec méthode.</span></h1>
+        <p class="muted">Clients, assets et alertes de sécurité réunis dans un espace clair pour votre équipe.</p>
+      </div>
+      <form id="login-form" class="panel login-panel">
+        <h2>Connexion</h2>
+        <button type="button" class="button button-quiet hidden" id="sso">Connexion avec Keycloak</button>
+        <label>Identifiant<input name="username" autocomplete="username" required></label>
+        <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary" type="submit">Ouvrir mon espace</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+    <section id="app-view" class="hidden">
+      <div class="page-heading"><div><p class="eyebrow">VUE D'ENSEMBLE</p><h1>Bonjour, votre portefeuille.</h1></div><span class="live-pill">● SYSTÈME ACTIF</span></div>
+      <div id="stats" class="stats-grid"></div>
+      <div class="content-grid">
+        <section class="panel">
+          <div class="section-title"><div><p class="eyebrow">PORTEFEUILLE</p><h2>Clients</h2></div></div>
+          <form id="customer-form" class="inline-form">
+            <input name="name" placeholder="Nom du client" aria-label="Nom du client" required>
+            <input name="contact_email" type="email" placeholder="Email de contact" aria-label="Email de contact">
+            <button class="button button-primary" type="submit">Ajouter</button>
+          </form>
+          <div id="customers" class="customer-list"></div>
+          <div class="subsection-title">Assets</div>
+          <form id="asset-form" class="inline-form asset-form">
+            <select name="customer_id" id="asset-customer" required aria-label="Client propriétaire"></select>
+            <input name="name" placeholder="Nom de l'asset" aria-label="Nom de l'asset" required>
+            <input name="identifier" placeholder="Domaine, adresse ou référence" aria-label="Identifiant de l'asset" required>
+            <select name="kind" aria-label="Type d'asset"><option value="domain">Domaine</option><option value="server">Serveur</option><option value="application">Application</option></select>
+            <select name="criticality" aria-label="Criticité"><option value="1">Criticité 1</option><option value="2">Criticité 2</option><option value="3" selected>Criticité 3</option><option value="4">Criticité 4</option><option value="5">Criticité 5</option></select>
+            <button class="button button-primary" type="submit">Ajouter l'asset</button>
+          </form>
+          <div id="assets" class="asset-list"></div>
+        </section>
+        <section class="panel">
+          <div class="section-title"><div><p class="eyebrow">À TRAITER</p><h2>Alertes récentes</h2></div></div>
+          <form id="alert-form" class="stack-form">
+            <select name="customer_id" id="alert-customer" required aria-label="Client"></select>
+            <select name="asset_id" id="alert-asset" aria-label="Asset associé"><option value="">Aucun asset associé</option></select>
+            <input name="title" placeholder="Titre de l'alerte" required>
+            <div class="form-row"><select name="severity"><option value="low">Faible</option><option value="medium">Moyenne</option><option value="high">Élevée</option><option value="critical">Critique</option><option value="informational">Information</option></select><input name="source" placeholder="Source (ex. Wazuh)" value="manual"></div>
+            <textarea name="description" rows="2" placeholder="Contexte ou indicateur observé"></textarea>
+            <button class="button button-primary" type="submit">Enregistrer l'alerte</button>
+          </form>
+          <div id="alerts" class="alert-list"></div>
+        </section>
+      </div>
+      <details class="panel settings">
+        <summary>Mon compte et sécurité</summary>
+        <form id="password-form" class="inline-form">
+          <input type="password" name="current_password" required autocomplete="current-password" placeholder="Mot de passe actuel">
+          <input type="password" name="new_password" required minlength="12" maxlength="256" autocomplete="new-password" placeholder="Nouveau mot de passe (12 caractères min.)">
+          <button class="button button-primary">Modifier et me déconnecter</button>
+        </form>
+        <section class="hidden" id="team">
+          <h2>Équipe</h2>
+          <form id="team-form" class="inline-form">
+            <input name="username" required maxlength="100" placeholder="Identifiant">
+            <input type="password" required name="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="Mot de passe (12 caractères min.)">
+            <select name="role" aria-label="Rôle"><option value="viewer">Lecteur</option><option value="analyst">Analyste</option></select>
+            <button class="button button-primary">Créer le compte</button>
+          </form>
+          <div id="members" class="customer-list"></div>
+          <details class="settings" id="audit"><summary>Journal des 200 dernières actions</summary>
+            <div id="events" class="asset-list"></div>
+          </details>
+        </section>
+      </details>
+      <div id="toast" class="toast" role="status"></div>
+    </section>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
